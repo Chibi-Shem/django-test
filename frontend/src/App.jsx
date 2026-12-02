@@ -1,122 +1,171 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import AppBar from "@mui/material/AppBar";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import CssBaseline from "@mui/material/CssBaseline";
+import Paper from "@mui/material/Paper";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import { ensureCsrfCookie, importStations, planRoute } from "./api";
+import PlanTripForm, { EXAMPLE } from "./components/PlanTripForm";
+import RouteMap from "./components/RouteMap";
+import TripTotals from "./components/TripTotals";
+import ImportStations from "./components/ImportStations";
 
-function App() {
-  const [count, setCount] = useState(0)
+const initialForm = {
+  startLat: "",
+  startLng: "",
+  finishLat: "",
+  finishLng: "",
+  startingMiles: "500",
+};
+
+export default function App() {
+  const [form, setForm] = useState(initialForm);
+  const [result, setResult] = useState(null);
+  const [file, setFile] = useState(null);
+  const [importSummary, setImportSummary] = useState(null);
+  const [planning, setPlanning] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [status, setStatus] = useState({ open: false, message: "", severity: "info" });
+
+  useEffect(() => {
+    ensureCsrfCookie().catch((err) => {
+      setStatus({
+        open: true,
+        message: String(err.message || err),
+        severity: "error",
+      });
+    });
+  }, []);
+
+  function showStatus(message, severity = "info") {
+    setStatus({ open: true, message, severity });
+  }
+
+  function patchForm(partial) {
+    setForm((prev) => ({ ...prev, ...partial }));
+  }
+
+  async function handlePlan() {
+    setPlanning(true);
+    try {
+      const data = await planRoute({
+        start: { lat: Number(form.startLat), lng: Number(form.startLng) },
+        finish: { lat: Number(form.finishLat), lng: Number(form.finishLng) },
+        starting_miles_to_travel: Number(form.startingMiles || 500),
+      });
+      setResult(data);
+      const n = (data.fuel_stops || []).length;
+      const radius =
+        data.corridor_miles != null ? ` · ${data.corridor_miles} mi search radius` : "";
+      showStatus(
+        `Route ready · ${n} fuel stop${n === 1 ? "" : "s"}${radius}`,
+        "success"
+      );
+    } catch (err) {
+      showStatus(String(err.message || err), "error");
+    } finally {
+      setPlanning(false);
+    }
+  }
+
+  async function handleImport() {
+    if (!file) {
+      showStatus("Choose a CSV file first.", "error");
+      return;
+    }
+    setImporting(true);
+    setImportSummary(null);
+    try {
+      const data = await importStations(file);
+      setImportSummary(data);
+      showStatus(
+        `Import done · ${data.stations_upserted} stations saved` +
+          (data.geocode_failed ? ` · ${data.geocode_failed} geocode failures` : ""),
+        "success"
+      );
+    } catch (err) {
+      showStatus(String(err.message || err), "error");
+    } finally {
+      setImporting(false);
+    }
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+      <CssBaseline />
+      <AppBar position="static" color="primary" elevation={1}>
+        <Toolbar>
+          <Box>
+            <Typography variant="h6" component="h1">
+              Fuel Route Demo
+            </Typography>
+            <Typography variant="body2" sx={{ opacity: 0.9 }}>
+              USA trip · 500 mi max range · 10 mpg
+            </Typography>
+          </Box>
+        </Toolbar>
+      </AppBar>
+
+      <Container maxWidth="md" sx={{ py: 3 }}>
+        <Paper sx={{ p: 2, mb: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Plan trip
+          </Typography>
+          <PlanTripForm
+            values={form}
+            onChange={patchForm}
+            onSubmit={handlePlan}
+            loading={planning}
+            onFillExample={() => setForm({ ...EXAMPLE })}
+          />
+        </Paper>
+
+        <Paper sx={{ p: 2, mb: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Map
+          </Typography>
+          <RouteMap result={result} />
+        </Paper>
+
+        <Paper sx={{ p: 2, mb: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Totals
+          </Typography>
+          <TripTotals result={result} />
+        </Paper>
+
+        <Paper sx={{ p: 2, mb: 2 }}>
+          <Typography variant="h6" gutterBottom>
+            Import fuel prices
+          </Typography>
+          <ImportStations
+            file={file}
+            onFileChange={setFile}
+            onSubmit={handleImport}
+            loading={importing}
+            summary={importSummary}
+          />
+        </Paper>
+      </Container>
+
+      <Snackbar
+        open={status.open}
+        autoHideDuration={6000}
+        onClose={() => setStatus((s) => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={status.severity}
+          onClose={() => setStatus((s) => ({ ...s, open: false }))}
+          sx={{ width: "100%" }}
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+          {status.message}
+        </Alert>
+      </Snackbar>
     </>
-  )
+  );
 }
-
-export default App
