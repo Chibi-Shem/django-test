@@ -1,0 +1,4 @@
+OPIS Truckstop ID,Truckstop Name,Address,City,State,Rack ID,Retail Price
+1,Stop A,I-70 EXIT 1,TownA,CO,1,3.500
+1,Stop A Dup,I-70 EXIT 1,TownA,CO,1,3.100
+2,Stop B,I-70 EXIT 2,TownB,KS,2,2.900
