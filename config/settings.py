@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'routing',
 ]
 
 MIDDLEWARE = [
@@ -125,3 +127,15 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+}
+
+OSRM_BASE_URL = "https://router.project-osrm.org"
+NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org"
+HTTP_USER_AGENT = "django-test-fuel-route/1.0 (local assessment)"
+GEOCODE_MIN_INTERVAL_SECONDS = 1.0
