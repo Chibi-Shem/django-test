@@ -13,8 +13,9 @@ def test_haversine_known_short_distance():
 
 
 def test_point_on_segment_is_within_corridor():
+    # project_point_to_route(lat, lng, ...); GeoJSON line coords are [lng, lat]
     line = [[0.0, 0.0], [1.0, 0.0]]
-    proj = project_point_to_route(0.5, 0.0, line)
+    proj = project_point_to_route(0.0, 0.5, line)
     assert proj.distance_from_route_miles == pytest.approx(0.0, abs=0.2)
     assert proj.distance_along_route_miles == pytest.approx(
         haversine_miles(0, 0, 0, 0.5), rel=0.05
@@ -23,7 +24,7 @@ def test_point_on_segment_is_within_corridor():
 
 def test_point_far_from_route():
     line = [[0.0, 0.0], [1.0, 0.0]]
-    proj = project_point_to_route(0.5, 1.0, line)
+    proj = project_point_to_route(1.0, 0.5, line)  # ~69 miles north of mid-segment
     assert proj.distance_from_route_miles > 5.0
 
 
