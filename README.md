@@ -4,7 +4,7 @@ Django API for USA road trips: given a start and finish, it returns the driving 
 
 **Vehicle assumptions:** 500-mile max range, 10 miles per gallon (50-gallon tank).
 
-**Status:** Design and implementation plan are ready; API build is next. A small demo UI is planned only after the API works.
+**Status:** API implemented on branch `feature/fuel-route-api`. A small demo UI is planned only after you’re happy with the API.
 
 ## Stack
 
@@ -22,8 +22,6 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
 ```
-
-> `requirements.txt` is added when implementation starts. Until then, install Django 6.1.x and djangorestframework yourself if you only need the scaffold.
 
 ## APIs
 
