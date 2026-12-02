@@ -48,3 +48,6 @@ agent-tools/
 
 # Local design / plan docs (not shipped with the app)
 docs/
+
+# Git worktrees
+.worktrees/
