@@ -124,7 +124,8 @@
       renderStops(data.fuel_stops || []);
       drawRoute(data);
       const n = (data.fuel_stops || []).length;
-      setStatus(`Route ready · ${n} fuel stop${n === 1 ? "" : "s"}`);
+      const radius = data.corridor_miles != null ? ` · ${data.corridor_miles} mi search radius` : "";
+      setStatus(`Route ready · ${n} fuel stop${n === 1 ? "" : "s"}${radius}`);
     } catch (err) {
       setStatus(String(err.message || err), true);
     }

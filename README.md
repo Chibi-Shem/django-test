@@ -86,7 +86,7 @@ Response includes:
 - `route` — GeoJSON Feature (LineString)
 - `fuel_stops` — ordered stops with price, gallons, cost, and location
 
-Fuel stops must sit within about **5 miles** of the route. Buy amounts follow a cost-smart rule: if cheaper gas is ahead within range, buy only enough to reach it.
+Fuel stops start within **5 miles** of the route. If that isn’t enough to reach the destination under the 500-mile tank rule, the search widens by 5 miles at a time (up to 100). Buy amounts follow a cost-smart rule: if cheaper gas is ahead within range, buy only enough to reach it.
 
 ## Tests
 

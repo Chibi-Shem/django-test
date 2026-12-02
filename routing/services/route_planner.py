@@ -2,7 +2,13 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from routing.constants import CORRIDOR_MILES, MAX_RANGE_MILES, MPG
+from routing.constants import (
+    CORRIDOR_MILES,
+    CORRIDOR_STEP_MILES,
+    MAX_CORRIDOR_MILES,
+    MAX_RANGE_MILES,
+    MPG,
+)
 from routing.models import FuelStation
 from routing.services.fuel_planner import StationAlongRoute, plan_fuel
 from routing.services.geocoding import lookup_place
@@ -22,6 +28,36 @@ def _resolve_location(loc: dict) -> tuple[float, float]:
     return float(loc["lat"]), float(loc["lng"])
 
 
+def _stations_along_route(coords: list, corridor_miles: float) -> list[StationAlongRoute]:
+    min_lat, max_lat, min_lng, max_lng = points_bbox(coords, corridor_miles)
+    candidates = FuelStation.objects.filter(
+        lat__gte=min_lat,
+        lat__lte=max_lat,
+        lng__gte=min_lng,
+        lng__lte=max_lng,
+    )
+
+    along: list[StationAlongRoute] = []
+    for station in candidates:
+        proj = project_point_to_route(station.lat, station.lng, coords)
+        if proj.distance_from_route_miles > corridor_miles:
+            continue
+        along.append(
+            StationAlongRoute(
+                id=station.pk,
+                name=station.name,
+                price=float(station.price_per_gallon),
+                distance_miles=proj.distance_along_route_miles,
+                address=station.address,
+                city=station.city,
+                state=station.state,
+                lat=station.lat,
+                lng=station.lng,
+            )
+        )
+    return along
+
+
 def plan_trip(
     *,
     start: dict,
@@ -37,38 +73,30 @@ def plan_trip(
     if len(coords) < 2:
         raise RoutePlanningError("route geometry too short", status_code=502)
 
-    min_lat, max_lat, min_lng, max_lng = points_bbox(coords, CORRIDOR_MILES)
-    candidates = FuelStation.objects.filter(
-        lat__gte=min_lat,
-        lat__lte=max_lat,
-        lng__gte=min_lng,
-        lng__lte=max_lng,
-    )
-
+    corridor = CORRIDOR_MILES
+    fuel_plan = None
     along_stations: list[StationAlongRoute] = []
-    for station in candidates:
-        proj = project_point_to_route(station.lat, station.lng, coords)
-        if proj.distance_from_route_miles > CORRIDOR_MILES:
-            continue
-        along_stations.append(
-            StationAlongRoute(
-                id=station.pk,
-                name=station.name,
-                price=float(station.price_per_gallon),
-                distance_miles=proj.distance_along_route_miles,
-                address=station.address,
-                city=station.city,
-                state=station.state,
-                lat=station.lat,
-                lng=station.lng,
-            )
-        )
+    last_error: Exception | None = None
 
-    fuel_plan = plan_fuel(
-        destination_miles=route.distance_miles,
-        starting_miles_to_travel=starting_miles_to_travel,
-        stations=along_stations,
-    )
+    while corridor <= MAX_CORRIDOR_MILES + 1e-9:
+        along_stations = _stations_along_route(coords, corridor)
+        try:
+            fuel_plan = plan_fuel(
+                destination_miles=route.distance_miles,
+                starting_miles_to_travel=starting_miles_to_travel,
+                stations=along_stations,
+            )
+            break
+        except ValueError as exc:
+            if "unreachable" not in str(exc).lower():
+                raise
+            last_error = exc
+            corridor += CORRIDOR_STEP_MILES
+
+    if fuel_plan is None:
+        raise last_error or ValueError(
+            "unreachable: no fuel plan found within expanded corridor"
+        )
 
     fuel_stops = []
     for stop in fuel_plan.stops:
@@ -95,6 +123,7 @@ def plan_trip(
         "total_gallons": round(total_gallons, 4),
         "total_gallons_bought": round(fuel_plan.total_gallons_bought, 4),
         "total_fuel_cost": round(fuel_plan.total_fuel_cost, 2),
+        "corridor_miles": corridor,
         "route": {
             "type": "Feature",
             "geometry": geometry,
