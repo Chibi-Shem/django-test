@@ -4,7 +4,7 @@ Django API for USA road trips: given a start and finish, it returns the driving 
 
 **Vehicle assumptions:** 500-mile max range, 10 miles per gallon (50-gallon tank).
 
-**Status:** API + simple demo UI at `/` (Leaflet map, lat/lng trip form, CSV import).
+**Status:** API + React (Vite + MUI) demo UI in `frontend/` (Leaflet map, lat/lng trip form, CSV import).
 
 ## Stack
 
@@ -12,6 +12,7 @@ Django API for USA road trips: given a start and finish, it returns the driving 
 - Driving directions: public [OSRM](https://project-osrm.org/) (`router.project-osrm.org`) — one call per trip
 - Address → coordinates: OpenStreetMap free lookup (CSV import; also when a trip uses place names instead of lat/lng)
 - SQLite for local/demo use
+- Demo UI: Vite + React + MUI + Leaflet (`frontend/`)
 
 ## Setup
 
@@ -23,7 +24,15 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000/** for the demo page (plan a trip on the map, import CSV).
+In a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/** for the demo (Django API on **http://127.0.0.1:8000/**; Vite proxies `/api`).
 
 ## APIs
 
@@ -96,4 +105,4 @@ pytest -v
 
 ## Demo UI
 
-Single page at `/`: lat/lng trip form, Leaflet map (route + fuel stops), totals, and CSV import. Built with a Django template + CDN Leaflet calling the APIs above.
+React app in `frontend/`: lat/lng trip form, Leaflet map (route + fuel stops), totals, and CSV import. Uses MUI and calls the APIs above through the Vite `/api` proxy.
