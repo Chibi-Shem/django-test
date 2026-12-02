@@ -44,6 +44,7 @@ Thumbs.db
 # Cursor / agent local noise
 .cursor/
 agent-tools/
+.superpowers/
 
 # Local design / plan docs (not shipped with the app)
 docs/
