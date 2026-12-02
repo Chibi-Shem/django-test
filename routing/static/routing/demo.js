@@ -19,9 +19,13 @@
 
   function initMap() {
     map = L.map("map").setView([39.5, -98.35], 4);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18,
-      attribution: "&copy; OpenStreetMap",
+    // Use CARTO tiles — OSM's default tile.openstreetmap.org blocks many local/dev clients (403).
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      maxZoom: 20,
+      subdomains: "abcd",
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
+        '&copy; <a href="https://carto.com/attributions">CARTO</a>',
     }).addTo(map);
     routeLayer = L.layerGroup().addTo(map);
     stopsLayer = L.layerGroup().addTo(map);
