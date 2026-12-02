@@ -1,4 +1,3 @@
-from django.views.generic import TemplateView
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
@@ -12,10 +11,6 @@ from routing.services.geocoding import GeocodeError
 from routing.services.import_stations import import_stations_csv
 from routing.services.osrm import OsrmError
 from routing.services.route_planner import RoutePlanningError, plan_trip
-
-
-class DemoPageView(TemplateView):
-    template_name = "routing/demo.html"
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
