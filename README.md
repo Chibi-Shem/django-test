@@ -4,7 +4,7 @@ Django API for USA road trips: given a start and finish, it returns the driving 
 
 **Vehicle assumptions:** 500-mile max range, 10 miles per gallon (50-gallon tank).
 
-**Status:** API implemented on branch `feature/fuel-route-api`. A small demo UI is planned only after you’re happy with the API.
+**Status:** API + simple demo UI at `/` (Leaflet map, lat/lng trip form, CSV import).
 
 ## Stack
 
@@ -22,6 +22,8 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
 ```
+
+Open **http://127.0.0.1:8000/** for the demo page (plan a trip on the map, import CSV).
 
 ## APIs
 
@@ -94,4 +96,4 @@ pytest -v
 
 ## Demo UI
 
-Not in the first build. After the API is solid, a simple front-end will call these endpoints for demos only.
+Single page at `/`: lat/lng trip form, Leaflet map (route + fuel stops), totals, and CSV import. Built with a Django template + CDN Leaflet calling the APIs above.

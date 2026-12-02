@@ -1,3 +1,4 @@
+from django.views.generic import TemplateView
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -9,6 +10,10 @@ from routing.services.geocoding import GeocodeError
 from routing.services.import_stations import import_stations_csv
 from routing.services.osrm import OsrmError
 from routing.services.route_planner import RoutePlanningError, plan_trip
+
+
+class DemoPageView(TemplateView):
+    template_name = "routing/demo.html"
 
 
 class FuelStationImportView(APIView):

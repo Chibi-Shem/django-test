@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel Route Demo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+  <link rel="stylesheet" href="{% static 'routing/demo.css' %}">
+</head>
+<body>
+  {% csrf_token %}
+  <main class="page">
+    <header class="header">
+      <h1>Fuel Route Demo</h1>
+      <p class="tagline">USA trip · 500 mi max range · 10 mpg</p>
+    </header>
+
+    <section class="card" aria-labelledby="plan-heading">
+      <h2 id="plan-heading">Plan trip</h2>
+      <form id="route-form" class="grid-form">
+        <label>Start lat <input id="start-lat" name="start_lat" type="number" step="any" required></label>
+        <label>Start lng <input id="start-lng" name="start_lng" type="number" step="any" required></label>
+        <label>Finish lat <input id="finish-lat" name="finish_lat" type="number" step="any" required></label>
+        <label>Finish lng <input id="finish-lng" name="finish_lng" type="number" step="any" required></label>
+        <label class="full">Starting miles to travel
+          <input id="starting-miles" name="starting_miles_to_travel" type="number" min="0" max="500" step="any" value="500">
+        </label>
+        <div class="actions full">
+          <button type="submit">Plan route</button>
+          <button type="button" id="fill-example" class="secondary">Fill example</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="map-heading">
+      <h2 id="map-heading">Map</h2>
+      <div id="map" role="img" aria-label="Route map"></div>
+    </section>
+
+    <section class="card" aria-labelledby="totals-heading">
+      <h2 id="totals-heading">Totals</h2>
+      <dl id="totals" class="totals">
+        <div><dt>Distance</dt><dd id="total-distance">—</dd></div>
+        <div><dt>Gallons (trip)</dt><dd id="total-gallons">—</dd></div>
+        <div><dt>Gallons bought</dt><dd id="total-gallons-bought">—</dd></div>
+        <div><dt>Fuel cost</dt><dd id="total-fuel-cost">—</dd></div>
+      </dl>
+      <ul id="stops-list" class="stops-list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="import-heading">
+      <h2 id="import-heading">Import fuel prices</h2>
+      <p class="hint">Every upload replaces all stations. First import can be slow (address lookups).</p>
+      <form id="import-form" class="import-form">
+        <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required>
+        <button type="submit">Upload (replaces all)</button>
+      </form>
+      <pre id="import-result" class="result" hidden></pre>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+  <script src="{% static 'routing/demo.js' %}"></script>
+</body>
+</html>

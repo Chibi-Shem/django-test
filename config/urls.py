@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from routing.views import DemoPageView
+
 urlpatterns = [
+    path("", DemoPageView.as_view(), name="demo"),
     path("admin/", admin.site.urls),
     path("api/", include("routing.urls")),
 ]
