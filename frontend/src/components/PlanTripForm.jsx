@@ -1,4 +1,5 @@
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 
@@ -73,11 +74,23 @@ export default function PlanTripForm({
           fullWidth
           slotProps={{ htmlInput: { min: 0, max: 500, step: "any" } }}
         />
-        <Stack direction="row" spacing={1}>
-          <Button type="submit" variant="contained" disabled={loading}>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={loading}
+            startIcon={
+              loading ? <CircularProgress size={16} color="inherit" /> : null
+            }
+          >
             {loading ? "Planning…" : "Plan route"}
           </Button>
-          <Button type="button" variant="outlined" onClick={onFillExample}>
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={onFillExample}
+            disabled={loading}
+          >
             Fill example
           </Button>
         </Stack>

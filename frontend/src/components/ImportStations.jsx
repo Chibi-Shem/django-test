@@ -1,4 +1,5 @@
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
@@ -21,17 +22,25 @@ export default function ImportStations({
       <Typography variant="body2" color="text.secondary">
         Every upload replaces all stations. First import can be slow (address lookups).
       </Typography>
-      <Button variant="outlined" component="label">
+      <Button variant="outlined" component="label" disabled={loading}>
         Choose CSV
         <input
           type="file"
           accept=".csv,text/csv"
           hidden
+          disabled={loading}
           onChange={(e) => onFileChange(e.target.files?.[0] || null)}
         />
       </Button>
       <Typography variant="body2">{file ? file.name : "No file selected"}</Typography>
-      <Button type="submit" variant="contained" disabled={loading || !file}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={loading || !file}
+        startIcon={
+          loading ? <CircularProgress size={16} color="inherit" /> : null
+        }
+      >
         {loading ? "Uploading…" : "Upload (replaces all)"}
       </Button>
       {summary && (
