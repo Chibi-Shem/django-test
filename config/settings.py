@@ -10,10 +10,48 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _first_existing(*paths: str) -> str | None:
+    for path in paths:
+        if path and Path(path).is_file():
+            return path
+    return None
+
+
+# Django GIS on Windows needs explicit GDAL/GEOS DLL paths when not on PATH.
+if os.name == "nt":
+    _pg_bin = Path(r"C:\Program Files\PostgreSQL")
+    _gdal_candidates: list[str] = []
+    _geos_candidates: list[str] = []
+    if _pg_bin.is_dir():
+        for dll in _pg_bin.glob(r"*\bin\libgdal*.dll"):
+            _gdal_candidates.append(str(dll))
+        for dll in _pg_bin.glob(r"*\bin\gdal*.dll"):
+            _gdal_candidates.append(str(dll))
+        for dll in _pg_bin.glob(r"*\bin\libgeos_c*.dll"):
+            _geos_candidates.append(str(dll))
+        for dll in _pg_bin.glob(r"*\bin\geos_c*.dll"):
+            _geos_candidates.append(str(dll))
+    GDAL_LIBRARY_PATH = os.environ.get("GDAL_LIBRARY_PATH") or _first_existing(
+        *_gdal_candidates,
+        r"C:\OSGeo4W\bin\gdal.dll",
+        r"C:\OSGeo4W64\bin\gdal.dll",
+    )
+    GEOS_LIBRARY_PATH = os.environ.get("GEOS_LIBRARY_PATH") or _first_existing(
+        *_geos_candidates,
+        r"C:\OSGeo4W\bin\geos_c.dll",
+        r"C:\OSGeo4W64\bin\geos_c.dll",
+    )
+    if GDAL_LIBRARY_PATH:
+        os.environ.setdefault("GDAL_LIBRARY_PATH", GDAL_LIBRARY_PATH)
+    if GEOS_LIBRARY_PATH:
+        os.environ.setdefault("GEOS_LIBRARY_PATH", GEOS_LIBRARY_PATH)
 
 
 # Quick-start development settings - unsuitable for production
@@ -43,6 +81,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.gis',
     'rest_framework',
     'routing',
 ]
@@ -77,13 +116,18 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database
+# Database (PostGIS)
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# See docs/postgis-setup.md for Windows install notes.
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.contrib.gis.db.backends.postgis',
+        'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        'NAME': os.environ.get('POSTGRES_DB', 'fuel_route'),
+        'USER': os.environ.get('POSTGRES_USER', 'fuel_route'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'fuel_route'),
     }
 }
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.contrib.gis.geos import Point
 from django.db import transaction
 
 from routing.models import FuelStation
@@ -30,6 +31,7 @@ def import_stations_csv(csv_text: str) -> dict:
                 price_per_gallon=row.price_per_gallon,
                 lat=lat,
                 lng=lng,
+                location=Point(float(lng), float(lat), srid=4326),
             )
         )
 

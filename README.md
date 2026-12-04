@@ -11,10 +11,28 @@ Django API for USA road trips: given a start and finish, it returns the driving 
 - Django 6.1 + Django REST Framework
 - Driving directions: public [OSRM](https://project-osrm.org/) (`router.project-osrm.org`) — one call per trip
 - Address → coordinates: OpenStreetMap free lookup (CSV import; also when a trip uses place names instead of lat/lng)
-- SQLite for local/demo use
+- PostgreSQL + PostGIS for station corridor queries (`ST_DWithin`)
 - Demo UI: Vite + React + MUI + Leaflet (`frontend/`)
 
 ## Setup
+
+### Database (PostgreSQL + PostGIS)
+
+1. Install PostgreSQL 17 (e.g. `winget install PostgreSQL.PostgreSQL.17`).
+2. Install the PostGIS bundle for PG17 from [OSGeo downloads](https://download.osgeo.org/postgis/windows/pg17/archive/) (setup `.exe`, or copy the zip into `C:\Program Files\PostgreSQL\17\`).
+3. Ensure `C:\Program Files\PostgreSQL\17\bin` is on PATH (Django GIS needs `libgdal-*.dll` / `libgeos_c.dll` there). If `CREATE EXTENSION postgis` fails with “module could not be found”, copy `bin\postgisgui\libwinpthread-1.dll` into `bin\` and `lib\`, then restart the Postgres service.
+4. Create the app DB (superuser password is whatever you set at install; winget default is often `postgres`):
+
+```sql
+CREATE USER fuel_route WITH PASSWORD 'fuel_route' CREATEDB SUPERUSER;  -- SUPERUSER: local demo / pytest can CREATE EXTENSION postgis
+CREATE DATABASE fuel_route OWNER fuel_route;
+\c fuel_route
+CREATE EXTENSION postgis;
+```
+
+Override connection settings with `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` if needed (defaults match above).
+
+### App
 
 ```powershell
 python -m venv venv
@@ -22,6 +40,13 @@ python -m venv venv
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
+```
+
+Optional: copy stations from a legacy SQLite file:
+
+```powershell
+python manage.py import_sqlite_stations --replace
+# or after loaddata: python manage.py backfill_station_locations
 ```
 
 In a second terminal:

@@ -16,6 +16,7 @@ build/
 
 # Django
 db.sqlite3
+routing_data.json
 *.log
 local_settings.py
 media/

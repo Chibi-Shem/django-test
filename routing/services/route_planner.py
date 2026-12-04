@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.contrib.gis.geos import LineString
+from django.contrib.gis.measure import Distance
+
 from routing.constants import (
     CORRIDOR_MILES,
     CORRIDOR_STEP_MILES,
@@ -12,7 +15,7 @@ from routing.constants import (
 from routing.models import FuelStation
 from routing.services.fuel_planner import StationAlongRoute, plan_fuel
 from routing.services.geocoding import lookup_place
-from routing.services.geometry import points_bbox, project_point_to_route
+from routing.services.geometry import project_point_to_route
 from routing.services.osrm import fetch_route
 
 
@@ -29,19 +32,15 @@ def _resolve_location(loc: dict) -> tuple[float, float]:
 
 
 def _stations_along_route(coords: list, corridor_miles: float) -> list[StationAlongRoute]:
-    min_lat, max_lat, min_lng, max_lng = points_bbox(coords, corridor_miles)
+    # OSRM GeoJSON coordinates are [lng, lat]; LineString expects the same order.
+    route_line = LineString(coords, srid=4326)
     candidates = FuelStation.objects.filter(
-        lat__gte=min_lat,
-        lat__lte=max_lat,
-        lng__gte=min_lng,
-        lng__lte=max_lng,
+        location__dwithin=(route_line, Distance(mi=corridor_miles)),
     )
 
     along: list[StationAlongRoute] = []
     for station in candidates:
         proj = project_point_to_route(station.lat, station.lng, coords)
-        if proj.distance_from_route_miles > corridor_miles:
-            continue
         along.append(
             StationAlongRoute(
                 id=station.pk,

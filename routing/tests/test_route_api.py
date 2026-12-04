@@ -2,7 +2,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from routing.models import FuelStation
-from routing.services.geometry import RouteProjection
 from routing.services.osrm import OsrmError, OsrmRoute
 
 
@@ -29,13 +28,6 @@ def test_route_api_happy_path(monkeypatch):
         )
 
     monkeypatch.setattr("routing.services.route_planner.fetch_route", fake_osrm)
-    monkeypatch.setattr(
-        "routing.services.route_planner.project_point_to_route",
-        lambda lat, lng, coords: RouteProjection(
-            distance_along_route_miles=300.0,
-            distance_from_route_miles=1.0,
-        ),
-    )
 
     client = APIClient()
     resp = client.post(
