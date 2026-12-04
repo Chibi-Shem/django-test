@@ -9,12 +9,17 @@ import Alert from "@mui/material/Alert";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import { ensureCsrfCookie, importStations, planRoute } from "./api";
-import PlanTripForm, { EXAMPLE } from "./components/PlanTripForm";
+import PlanTripForm, {
+  EXAMPLE_COORDS,
+  EXAMPLE_TEXT,
+} from "./components/PlanTripForm";
 import RouteMap from "./components/RouteMap";
 import TripTotals from "./components/TripTotals";
 import ImportStations from "./components/ImportStations";
 
 const initialForm = {
+  startQuery: "",
+  finishQuery: "",
   startLat: "",
   startLng: "",
   finishLat: "",
@@ -24,6 +29,7 @@ const initialForm = {
 
 export default function App() {
   const [form, setForm] = useState(initialForm);
+  const [locationMode, setLocationMode] = useState("text");
   const [result, setResult] = useState(null);
   const [file, setFile] = useState(null);
   const [importSummary, setImportSummary] = useState(null);
@@ -52,9 +58,17 @@ export default function App() {
   async function handlePlan() {
     setPlanning(true);
     try {
+      const start =
+        locationMode === "text"
+          ? { query: form.startQuery.trim() }
+          : { lat: Number(form.startLat), lng: Number(form.startLng) };
+      const finish =
+        locationMode === "text"
+          ? { query: form.finishQuery.trim() }
+          : { lat: Number(form.finishLat), lng: Number(form.finishLng) };
       const data = await planRoute({
-        start: { lat: Number(form.startLat), lng: Number(form.startLng) },
-        finish: { lat: Number(form.finishLat), lng: Number(form.finishLng) },
+        start,
+        finish,
         starting_miles_to_travel: Number(form.startingMiles || 500),
       });
       setResult(data);
@@ -117,10 +131,17 @@ export default function App() {
           </Typography>
           <PlanTripForm
             values={form}
+            locationMode={locationMode}
+            onLocationModeChange={setLocationMode}
             onChange={patchForm}
             onSubmit={handlePlan}
             loading={planning}
-            onFillExample={() => setForm({ ...EXAMPLE })}
+            onFillExample={() =>
+              setForm((prev) => ({
+                ...prev,
+                ...(locationMode === "text" ? EXAMPLE_TEXT : EXAMPLE_COORDS),
+              }))
+            }
           />
         </Paper>
 
