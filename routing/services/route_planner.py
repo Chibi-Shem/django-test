@@ -75,16 +75,16 @@ def plan_trip(
 
     corridor = CORRIDOR_MILES
     fuel_plan = None
-    along_stations: list[StationAlongRoute] = []
+    candidate_stations: list[StationAlongRoute] = []
     last_error: Exception | None = None
 
     while corridor <= MAX_CORRIDOR_MILES + 1e-9:
-        along_stations = _stations_along_route(coords, corridor)
+        candidate_stations = _stations_along_route(coords, corridor)
         try:
             fuel_plan = plan_fuel(
                 destination_miles=route.distance_miles,
                 starting_miles_to_travel=starting_miles_to_travel,
-                stations=along_stations,
+                stations=candidate_stations,
             )
             break
         except ValueError as exc:
