@@ -10,7 +10,7 @@ from routing.constants import (
     CORRIDOR_STEP_MILES,
     MAX_CORRIDOR_MILES,
     MAX_RANGE_MILES,
-    MPG,
+    MILES_PER_GALLON,
 )
 from routing.models import FuelStation
 from routing.services.fuel_planner import StationAlongRoute, plan_fuel
@@ -116,7 +116,7 @@ def plan_trip(
             }
         )
 
-    total_gallons = route.distance_miles / MPG
+    total_gallons = route.distance_miles / MILES_PER_GALLON
     return {
         "total_distance_miles": round(route.distance_miles, 2),
         "total_gallons": round(total_gallons, 4),
